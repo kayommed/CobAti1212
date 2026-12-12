@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Fotografia — Inauguração Resort em Atibaia</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #181a1f;
+      --muted: #5c6270;
+      --border: #dfe3ea;
+      --accent: #1f4e78;
+      --done-bg: #eef7f0;
+      --done-text: #5a6577;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .progress-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    button:hover {
+      opacity: 0.92;
+    }
+
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 980px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f0f2f6;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    tr.done {
+      background: var(--done-bg);
+    }
+
+    tr.done td.task-text {
+      text-decoration: line-through;
+      color: var(--done-text);
+    }
+
+    .num {
+      font-weight: 700;
+      white-space: nowrap;
+      width: 48px;
+    }
+
+    .horario {
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    .status-cell {
+      white-space: nowrap;
+      min-width: 175px;
+    }
+
+    .status-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Roteiro &amp; Checklist — Inauguração do Resort em Atibaia</h1>
+        <p class="subtitle">Evento: 13h às 18h · Samba/Pagode &amp; Feijoada · Salão envidraçado · Clima com possível chuva à tarde</p>
+      </div>
+      <div class="toolbar">
+        <div class="progress-box" id="progressText">0 / 24 concluídas</div>
+        <button type="button" class="secondary" id="resetBtn">Limpar marcações</button>
+      </div>
+    </header>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Horário</th>
+            <th>Bloco / Foco</th>
+            <th>Momento Específico</th>
+            <th>O que Fotografar (Enquadramento &amp; Ação)</th>
+            <th>Notas Técnicas &amp; Luz</th>
+            <th>Responsável &amp; Status</th>
+          </tr>
+        </thead>
+        <tbody id="checklistBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "roteiro_atibaia_checklist_v1";
+
+    const TASKS = [
+      {
+        id: 1,
+        horario: "Até 12h45 (Pré-evento)",
+        bloco: "Arquitetura e Espaços",
+        momento: "Áreas Externas",
+        acao: "Fachada principal, piscinas, jardins, áreas de lazer e vista panorâmica de Atibaia.",
+        notas: "Prioridade máxima: aproveite as aberturas de sol antes de o tempo fechar às 13h/14h."
+      },
+      {
+        id: 2,
+        horario: "Até 12h45 (Pré-evento)",
+        bloco: "Arquitetura e Espaços",
+        momento: "Acomodações e Internas",
+        acao: "Quartos (categorias diferentes), recepção, spa, academia e áreas comuns.",
+        notas: "A luz difusa das nuvens equilibra o interior com a vista das janelas sem estourar o fundo."
+      },
+      {
+        id: 3,
+        horario: "Até 12h45 (Pré-evento)",
+        bloco: "Arquitetura e Espaços",
+        momento: "Salão Envidraçado (Vazio)",
+        acao: "Planos gerais mostrando a amplitude do salão e a integração visual com o verde externo.",
+        notas: "Evite flash direto nos vidros para não gerar reflexos; use a luz natural lateral das paredes de vidro."
+      },
+      {
+        id: 4,
+        horario: "Até 12h45 (Pré-evento)",
+        bloco: "Arquitetura e Espaços",
+        momento: "Detalhes e Decoração",
+        acao: "Arranjos florais, papelaria, brindes, mesa posta, estrutura do palco e estação do bar.",
+        notas: "Lente clara (ex: f/1.8) para desfocar o fundo e valorizar o acabamento dos materiais."
+      },
+      {
+        id: 5,
+        horario: "12h45 – 13h30",
+        bloco: "Abertura e Gastronomia",
+        momento: "Buffet Intacto",
+        acao: "Panelas de barro/ferro da feijoada (geral e closes das carnes, couve, farofa, laranja), estação de caipirinhas e sobremesas.",
+        notas: "Fotografe exatamente antes do primeiro convidado se servir; use luz natural lateral próxima aos vidros."
+      },
+      {
+        id: 6,
+        horario: "12h45 – 13h30",
+        bloco: "Abertura e Gastronomia",
+        momento: "Chegada e Credenciamento",
+        acao: "Entrada dos primeiros convidados no salão e eventual entrega de pulseiras, tags ou kits de boas-vindas.",
+        notas: "Posicione-se em ângulo diagonal à porta para pegar quem entra sem bloquear o fluxo."
+      },
+      {
+        id: 7,
+        horario: "12h45 – 13h30",
+        bloco: "Abertura e Gastronomia",
+        momento: "Welcome Drink",
+        acao: "Garçons circulando com bandejas na entrada, convidados pegando a primeira bebida e closes das taças.",
+        notas: "Use abertura ampla para destacar a taça ou o brinde inicial contra o fundo do salão."
+      },
+      {
+        id: 8,
+        horario: "12h45 – 13h30",
+        bloco: "Abertura e Gastronomia",
+        momento: "Recepção pelos Anfitriões",
+        acao: "Sócios, diretoria e gerência cumprimentando e abraçando os convidados na entrada.",
+        notas: "Foque em expressões espontâneas de acolhimento e interação."
+      },
+      {
+        id: 9,
+        horario: "12h45 – 13h30",
+        bloco: "Abertura e Gastronomia",
+        momento: "Início da Música",
+        acao: "Primeiros acordes da banda de samba/pagode estabelecendo a atmosfera do evento.",
+        notas: "Planos médios dos músicos e planos abertos situando o palco dentro do salão."
+      },
+      {
+        id: 10,
+        horario: "13h30 – 14h30",
+        bloco: "Protocolo e Almoço",
+        momento: "Cerimonial de Inauguração",
+        acao: "Discurso dos sócios/diretores, eventual corte de fita e brinde oficial de abertura.",
+        notas: "Atenção à velocidade do obturador para congelar o movimento das taças no brinde."
+      },
+      {
+        id: 11,
+        horario: "13h30 – 14h30",
+        bloco: "Protocolo e Almoço",
+        momento: "Foto Institucional",
+        acao: "Retrato posado oficial dos proprietários, diretoria, investidores e equipe de gestão.",
+        notas: "Posicione o grupo próximo a uma parede de vidro (funcionando como softbox gigante) ou com a logo do resort ao fundo."
+      },
+      {
+        id: 12,
+        horario: "13h30 – 14h30",
+        bloco: "Protocolo e Almoço",
+        momento: "Buffet e Convidados",
+        acao: "Convidados se servindo na ilha da feijoada, pratos montados e reações espontâneas à mesa.",
+        notas: "Busque closes das mãos servindo e expressões genuínas de satisfação ao provar os pratos."
+      },
+      {
+        id: 13,
+        horario: "13h30 – 14h30",
+        bloco: "Protocolo e Almoço",
+        momento: "Chefs e Bartenders",
+        acao: "Equipe de cozinha repondo/finalizando panelas e bartenders preparando caipirinhas e drinks ao vivo.",
+        notas: "Explore ação e movimento (ex: macerando frutas, servindo) com luz natural lateral."
+      },
+      {
+        id: 14,
+        horario: "14h30 – 16h00",
+        bloco: "Visitas Guiadas e Social",
+        momento: "Tour pelo Resort (Site Inspection)",
+        acao: "Acompanhe 1 ou 2 grupos guiados pela equipe comercial visitando quartos modelo e áreas de lazer.",
+        notas: "Mostre o consultor/gerente apresentando o espaço e os convidados observando os detalhes."
+      },
+      {
+        id: 15,
+        horario: "14h30 – 16h00",
+        bloco: "Visitas Guiadas e Social",
+        momento: "Retratos: Casais",
+        acao: "Fotos posadas de casais aproveitando o evento ou posando próximos às paredes de vidro.",
+        notas: "Posicione o casal a 45° do vidro para luz lateral suave e favorecedora; evite flash direto."
+      },
+      {
+        id: 16,
+        horario: "14h30 – 16h00",
+        bloco: "Visitas Guiadas e Social",
+        momento: "Retratos: Famílias e Crianças",
+        acao: "Grupos familiares reunidos nas mesas ou em pontos de convivência, destacando o perfil familiar do resort.",
+        notas: "Abaixe-se na altura dos olhos das crianças para gerar conexão visual e naturalidade."
+      },
+      {
+        id: 17,
+        horario: "14h30 – 16h00",
+        bloco: "Visitas Guiadas e Social",
+        momento: "Retratos: Influenciadores e Imprensa",
+        acao: "Criadores de conteúdo e jornalistas convidados (tanto posados quanto produzindo conteúdo no local).",
+        notas: "Faça versões na vertical (9:16) além da horizontal para facilitar reposts e uso em redes sociais."
+      },
+      {
+        id: 18,
+        horario: "14h30 – 16h00",
+        bloco: "Visitas Guiadas e Social",
+        momento: "Retratos: Parceiros e Investidores",
+        acao: "Executivos, autoridades locais, fornecedores e parceiros comerciais ao lado dos anfitriões.",
+        notas: "Garanta enquadramento limpo com a marca/logo do resort ou elementos arquitetônicos ao fundo."
+      },
+      {
+        id: 19,
+        horario: "16h00 – 17h15",
+        bloco: "Ápice do Samba/Pagode",
+        momento: "Show e Interação",
+        acao: "Closes dos músicos (percussão, cavaquinho, vocalista), mãos nos instrumentos e interação direta com o público.",
+        notas: "Explore ângulos dinâmicos e velocidades mais altas para congelar a movimentação da percussão."
+      },
+      {
+        id: 20,
+        horario: "16h00 – 17h15",
+        bloco: "Ápice do Samba/Pagode",
+        momento: "Energia e Pista",
+        acao: "Convidados dançando, cantando juntos, brindando nas mesas e aproveitando o clima da festa.",
+        notas: "Mantenha-se na borda da roda/pista para capturar expressões de alegria sem travar a espontaneidade."
+      },
+      {
+        id: 21,
+        horario: "16h00 – 17h15",
+        bloco: "Ápice do Samba/Pagode",
+        momento: "Planos Gerais do Salão Cheio",
+        acao: "Enquadramentos amplos mostrando a ocupação total das mesas, fluxo do salão e palco integrado ao público.",
+        notas: "Procure pontos mais altos ou cantos do salão com lente grande-angular para dar noção de escala e lotação."
+      },
+      {
+        id: 22,
+        horario: "16h00 – 17h15",
+        bloco: "Ápice do Samba/Pagode",
+        momento: "Contraste Interno vs. Clima Externo",
+        acao: "Salão iluminado e acolhedor em primeiro plano emoldurado pelas paredes de vidro com o céu nublado ou chuva lá fora.",
+        notas: "Equilibre a exposição para o ambiente interno sem estourar completamente a área externa; vende muito bem o conforto da estrutura."
+      },
+      {
+        id: 23,
+        horario: "17h15 – 18h00",
+        bloco: "Encerramento e Hora Azul",
+        momento: "Despedida e Brindes Finais",
+        acao: "Últimas conversas, entrega de mimos/lembranças de saída e despedida dos anfitriões.",
+        notas: "Registre os momentos finais de hospitalidade da equipe do resort."
+      },
+      {
+        id: 24,
+        horario: "17h15 – 18h00",
+        bloco: "Encerramento e Hora Azul",
+        momento: "Fachada Noturna / Crepúsculo",
+        acao: "Última rodada rápida na fachada e piscina (~17h45) com a iluminação arquitetônica do resort já acesa.",
+        notas: "Caso a chuva dê trégua, o contraste entre o azul do fim de tarde e as luzes quentes valoriza muito a arquitetura."
+      }
+    ];
+
+    function loadState() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState(state) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateProgress(state) {
+      const doneCount = TASKS.filter((t) => Boolean(state[t.id]?.done)).length;
+      document.getElementById("progressText").textContent = `${doneCount} / ${TASKS.length} concluídas`;
+    }
+
+    function render() {
+      const state = loadState();
+      const tbody = document.getElementById("checklistBody");
+      tbody.innerHTML = "";
+
+      TASKS.forEach((task) => {
+        const itemState = state[task.id] || { responsible: "", done: false };
+        const tr = document.createElement("tr");
+        if (itemState.done) tr.classList.add("done");
+
+        tr.innerHTML = `
+          <td class="num">${task.id}</td>
+          <td class="horario">${task.horario}</td>
+          <td><strong>${task.bloco}</strong></td>
+          <td><strong>${task.momento}</strong></td>
+          <td class="task-text">${task.acao}</td>
+          <td>${task.notas}</td>
+          <td class="status-cell">
+            <div class="status-controls">
+              <select aria-label="Responsável pela tarefa ${task.id}" data-id="${task.id}" class="resp-select">
+                <option value="" ${itemState.responsible === "" ? "selected" : ""}>Responsável...</option>
+                <option value="Ana Paula" ${itemState.responsible === "Ana Paula" ? "selected" : ""}>Ana Paula</option>
+                <option value="Kayo" ${itemState.responsible === "Kayo" ? "selected" : ""}>Kayo</option>
+              </select>
+              <label class="chk-label">
+                <input type="checkbox" data-id="${task.id}" class="done-chk" ${itemState.done ? "checked" : ""} />
+                <span>Feito</span>
+              </label>
+            </div>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".resp-select").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.id);
+          const next = loadState();
+          next[id] = { ...(next[id] || { done: false }), responsible: e.target.value };
+          saveState(next);
+        });
+      });
+
+      document.querySelectorAll(".done-chk").forEach((chk) => {
+        chk.addEventListener("change", (e) => {
+          const id = Number(e.target.dataset.id);
+          const next = loadState();
+          next[id] = { ...(next[id] || { responsible: "" }), done: e.target.checked };
+          saveState(next);
+          render();
+        });
+      });
+
+      updateProgress(state);
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (confirm("Deseja limpar todas as marcações e responsáveis?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
